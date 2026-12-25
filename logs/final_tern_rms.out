@@ -1,0 +1,10 @@
+tern_rms 0 {'loss': 1.6218717026984555, 'train_seconds': 77.9095099119877, 'diverged': False}
+tern_rms 1 {'loss': 1.6470076111541396, 'train_seconds': 77.63742166099837, 'diverged': False}
+tern_rms 2 {'loss': 1.645886546167834, 'train_seconds': 78.08679367299192, 'diverged': False}
+tern_rms 3 {'loss': 1.646381386943247, 'train_seconds': 76.78848794099758, 'diverged': False}
+tern_rms 4 {'loss': 1.6427264334141523, 'train_seconds': 77.85929936800676, 'diverged': False}
+tern_rms 5 {'loss': 1.6374492075251437, 'train_seconds': 77.37379565200536, 'diverged': False}
+tern_rms 6 {'loss': 1.6410911296976023, 'train_seconds': 74.56356276599399, 'diverged': False}
+tern_rms 7 {'loss': 1.646410799574578, 'train_seconds': 74.43218390000402, 'diverged': False}
+tern_rms 8 {'loss': 1.623137691103179, 'train_seconds': 82.2779808339983, 'diverged': False}
+tern_rms 9 {'loss': 1.6357626728627874, 'train_seconds': 83.42206696599897, 'diverged': False}

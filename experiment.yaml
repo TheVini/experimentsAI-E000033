@@ -1,0 +1,173 @@
+id: E000033
+title: 'Ternary transformer without normalization: fixed scaled residual against LayerNorm and RMSNorm'
+slug: ternary-no-normalization
+status: concluded
+derived_from: E000016
+techniques:
+- ternary weights (absmean, straight-through)
+- normalization-free transformer
+- fixed scaled residual
+- RMSNorm
+- LayerNorm
+- equivalence testing (TOST)
+- independent tuning draws
+references:
+- title: Ternary training stability with and without normalization (arXiv:2505.08823), found in the 2026-12-24 search
+  url: https://arxiv.org/abs/2505.08823
+  reason: reports divergence or higher loss without the extra normalization in ternary transformers
+- title: 'Fitting Is Not Enough: Smoothness in Extremely Quantized LLMs (arXiv:2605.08894), found in the 2026-12-24 search'
+  url: https://arxiv.org/abs/2605.08894
+  reason: RMSNorm flattens backward gradients and improves smoothness of ternary models
+- title: Zhu et al. Transformers without Normalization (arXiv:2503.10622)
+  url: https://arxiv.org/abs/2503.10622
+  reason: normalization-free transformers in full precision
+- title: 'Zhang, Dauphin, Ma. Fixup Initialization: Residual Learning Without Normalization (arXiv:1901.09321), found in the
+    2026-12-24 search'
+  url: https://arxiv.org/abs/1901.09321
+  reason: residual scaling instead of normalization
+- title: E000016 and E000007 (this repository)
+  url: https://github.com/TheVini/experimentsAI-E000016
+  reason: 'parents: scaled residual against LayerNorm in full precision; ternary weights'
+fields:
+- efficient language models
+- low-precision training
+hypothesis:
+  h1: At 3 000 steps, with ternary (absmean, straight-through) hidden weights in a 4-layer character GPT, the fixed scaled
+    residual without normalization (residual branches multiplied by 1/sqrt(2 x layers)) has a mean test loss that differs
+    from the pre-LayerNorm network by at least 0.02 nats/char; the same statement is tested in full precision (Welch two-sided,
+    Holm over 2).
+  h0: Each difference is equivalent within +-0.02 nats/char (TOST, alpha 0.05); comparisons that are neither a difference
+    nor equivalent are reported as inconclusive.
+  preregistered_on: '2026-12-24'
+  preregistered_commit: cced63c
+authors:
+- family-names: Gomes de Barros
+  given-names: Vinicius
+  orcid: https://orcid.org/0009-0008-5124-9603
+version: 1.0.0
+license:
+  code: MIT
+  text: CC-BY-4.0
+keywords:
+- ternary weights
+- normalization-free
+- scaled residual
+- RMSNorm
+- negative results
+pros:
+- 'Clear, pre-registered answer at 3 000 steps with 10 seeds: removing normalization costs +0.0287 nats/char with ternary
+  weights (d = 2.56) and +0.0726 in full precision (d = 5.01), both Holm p < 0.0001, resolving the inconclusive full-precision
+  verdict of E000016 for this setting'
+- 'The ternary scaled-residual network trains stably: 0 diverged and 0 failed-to-train runs among the 50 final runs and the
+  60 tuning trials, so the loss gap is not a stability artefact'
+- RMSNorm beats LayerNorm for ternary weights (-0.0298 nats/char, CI [-0.0386, -0.0209], exploratory), a free improvement
+  in this setting
+cons:
+- The normalization-free design does not tie LayerNorm with ternary weights, so it is not a usable way to drop normalization
+  in ternary transformers at this scale
+- The ternary scaled-residual arm's best learning rate (0.0083) sits near the upper edge of the searched range (0.01), so
+  it may be slightly under-tuned
+- 'Tuning validation losses of the two ternary arms are identical (1.5435 and 1.5434) while the test difference is +0.0287:
+  the gap depends on the split, and the winner of 12 trials has an optimistically biased validation score'
+- 'One text, character level, 0.84 M parameters, 3 000 steps: no tokenized text, no larger models'
+potential_benefits: Tells us to keep a normalization layer (RMSNorm is enough and better here) in small ternary transformers,
+  and not to spend effort on fixed residual scaling as a replacement
+conclusion: 'H1 is supported, in the direction written before the run: without normalization the fixed scaled residual is
+  worse than pre-LayerNorm, with ternary weights (+0.0287 nats/char, 95% CI [+0.0181, +0.0394], d = 2.56, Holm p < 0.0001)
+  and in full precision (+0.0726, [+0.0588, +0.0863], d = 5.01, Holm p < 0.0001), after 3 000 steps, 12 independent tuning
+  trials per arm and 10 seeds; no arm diverged or failed to train. The exploratory ternary RMSNorm network is better than
+  ternary LayerNorm (-0.0298 nats/char, [-0.0386, -0.0209]), so normalization stays useful for ternary weights and RMSNorm
+  is the cheaper choice. The validation losses of the tuning stage do not show the gap between the scaled-residual and LayerNorm
+  ternary arms (1.5435 against 1.5434), so the size of the difference rests on the test split.'
+abstract: Normalization layers are awkward for low-bit inference, and normalization-free transformers exist in full precision.
+  We tested a fixed scaled residual (branches multiplied by 1/sqrt(2 x layers)) without any normalization against pre-LayerNorm
+  in a 4-layer character transformer, with ternary hidden weights and in full precision, plus a ternary RMSNorm control, with
+  12 independent tuning trials per arm (as long as the final runs), the best 3 confirmed on two more tuning seeds, and 10
+  final seeds. The scaled residual is worse than LayerNorm with ternary weights (+0.0287 nats/char, 95% CI [+0.0181, +0.0394],
+  d = 2.56) and in full precision (+0.0726, d = 5.01), both Holm p < 0.0001; no arm diverged. Ternary RMSNorm is better than
+  ternary LayerNorm (-0.0298). Normalization should be kept in small ternary models.
+concluded_on: '2026-12-25'
+findings:
+- id: F-128
+  kind: negative
+  statement: 'Ternary 4-layer character GPT (d = 128), 3 000 steps, 12 independent tuning trials per arm, 10 seeds: removing
+    normalization in favor of a fixed scaled residual (branches x 0.354) raises the test loss by +0.0287 nats/char over pre-LayerNorm
+    (95% CI [+0.0181, +0.0394], d = 2.56, Holm p < 0.0001); no diverged or failed-to-train run; the tuning validation losses
+    of the two arms are equal (1.5435 against 1.5434).'
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+- id: F-129
+  kind: negative
+  statement: In full precision the same fixed scaled residual without normalization is worse than pre-LayerNorm by +0.0726
+    nats/char (95% CI [+0.0588, +0.0863], d = 5.01, Holm p < 0.0001; 3 000 steps, 10 seeds); the ternary penalty is smaller
+    without normalization (+0.0498) than with LayerNorm (+0.0936) only because the full-precision baseline without normalization
+    is worse (exploratory, uncorrected).
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+- id: F-130
+  kind: positive
+  statement: 'With ternary weights, pre-RMSNorm gives a lower test loss than pre-LayerNorm: -0.0298 nats/char (95% CI [-0.0386,
+    -0.0209], d = -3.17; 3 000 steps, 10 seeds, 12 independent tuning trials per arm; exploratory, uncorrected, the best RMSNorm
+    learning rate and weight decay differ from the LayerNorm arm''s).'
+  leads_to: []
+  contradicted_by: []
+  supersedes: []
+ers:
+  conclusion:
+    date: '2026-12-25'
+    N: 2.0
+    E: 3.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 4.0
+    justification:
+      N: 'Ternary transformers without the extra normalization diverge or lose loss in the literature (2505.08823) and normalization-free
+        designs exist in full precision (Fixup 1901.09321, DyT 2503.10622); the two 2026-12-24 searches (snippet-level) found
+        no ternary transformer trained with a fixed residual scale and no normalization: a known direction applied to a combination
+        not found, with the expected sign.'
+      E: 10 seeds per arm, 5 arms with independent 12-trial tuning draws and 3 tuning seeds; the two confirmatory differences
+        are +0.0287 nats/char (d = 2.56) and +0.0726 (d = 5.01), both Holm p < 0.0001, with no divergence; scored 3.5 because
+        the effects are large and the sample is 10 seeds, but it is one text and one scale, and the tuning-validation losses
+        of the two ternary arms are equal (1.5435 and 1.5434) while the test gap is +0.0287.
+      R: Pinned uv.lock, committed code, plan pushed before the first tuning run (commit cced63c); one-command script; the
+        text downloads automatically; 3.0 h of summed run time (1.2 h wall) on one consumer GPU, run once without interruption;
+        no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory comparison on a 0.84 M-parameter character model; no application.'
+      A: 'Practical gain: none from the treatment (it is worse); the usable result is the advice to keep a normalization layer
+        in small ternary models, and that RMSNorm is the better choice, in a narrow small-scale setting.'
+      C: Ternary (BitNet-style) language models and normalization-free transformers (DyT, 2025) are both active topics with
+        many 2025-2026 papers in the searches.
+    search_queries:
+    - ternary BitNet transformer without normalization layers RMSNorm removal 1.58-bit training stability
+    - normalization-free transformers fixed residual scaling Fixup SkipInit ReZero language model comparison LayerNorm
+  last_commit:
+    date: '2026-12-25'
+    N: 2.0
+    E: 3.5
+    R: 3.0
+    trl: 3
+    A: 1.0
+    C: 4.0
+    justification:
+      N: 'Ternary transformers without the extra normalization diverge or lose loss in the literature (2505.08823) and normalization-free
+        designs exist in full precision (Fixup 1901.09321, DyT 2503.10622); the two 2026-12-24 searches (snippet-level) found
+        no ternary transformer trained with a fixed residual scale and no normalization: a known direction applied to a combination
+        not found, with the expected sign.'
+      E: 10 seeds per arm, 5 arms with independent 12-trial tuning draws and 3 tuning seeds; the two confirmatory differences
+        are +0.0287 nats/char (d = 2.56) and +0.0726 (d = 5.01), both Holm p < 0.0001, with no divergence; scored 3.5 because
+        the effects are large and the sample is 10 seeds, but it is one text and one scale, and the tuning-validation losses
+        of the two ternary arms are equal (1.5435 and 1.5434) while the test gap is +0.0287.
+      R: Pinned uv.lock, committed code, plan pushed before the first tuning run (commit cced63c); one-command script; the
+        text downloads automatically; 3.0 h of summed run time (1.2 h wall) on one consumer GPU, run once without interruption;
+        no clean-clone run and no third-party reproduction.
+      T: 'TRL 3: laboratory comparison on a 0.84 M-parameter character model; no application.'
+      A: 'Practical gain: none from the treatment (it is worse); the usable result is the advice to keep a normalization layer
+        in small ternary models, and that RMSNorm is the better choice, in a narrow small-scale setting.'
+      C: Ternary (BitNet-style) language models and normalization-free transformers (DyT, 2025) are both active topics with
+        many 2025-2026 papers in the searches.
+    search_queries:
+    - ternary BitNet transformer without normalization layers RMSNorm removal 1.58-bit training stability
+    - normalization-free transformers fixed residual scaling Fixup SkipInit ReZero language model comparison LayerNorm

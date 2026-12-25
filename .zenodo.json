@@ -1,0 +1,21 @@
+{
+  "title": "E000033: Ternary transformer without normalization: fixed scaled residual against LayerNorm and RMSNorm",
+  "upload_type": "dataset",
+  "description": "Normalization layers are awkward for low-bit inference, and normalization-free transformers exist in full precision. We tested a fixed scaled residual (branches multiplied by 1/sqrt(2 x layers)) without any normalization against pre-LayerNorm in a 4-layer character transformer, with ternary hidden weights and in full precision, plus a ternary RMSNorm control, with 12 independent tuning trials per arm (as long as the final runs), the best 3 confirmed on two more tuning seeds, and 10 final seeds. The scaled residual is worse than LayerNorm with ternary weights (+0.0287 nats/char, 95% CI [+0.0181, +0.0394], d = 2.56) and in full precision (+0.0726, d = 5.01), both Holm p < 0.0001; no arm diverged. Ternary RMSNorm is better than ternary LayerNorm (-0.0298). Normalization should be kept in small ternary models. Code in this record is released under the MIT License; text and results under CC BY 4.0.",
+  "creators": [
+    {
+      "name": "Gomes de Barros, Vinicius",
+      "orcid": "0009-0008-5124-9603"
+    }
+  ],
+  "keywords": [
+    "ternary weights",
+    "normalization-free",
+    "scaled residual",
+    "RMSNorm",
+    "negative results"
+  ],
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "publication_date": "2026-12-25"
+}

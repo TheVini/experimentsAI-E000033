@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this experiment, please cite it as below."
+title: "E000033: Ternary transformer without normalization: fixed scaled residual against LayerNorm and RMSNorm"
+type: dataset
+authors:
+  - family-names: "Gomes de Barros"
+    given-names: "Vinicius"
+    orcid: "https://orcid.org/0009-0008-5124-9603"
+version: "1.0.0"
+date-released: "2026-12-25"
+license: CC-BY-4.0
+repository-code: "https://github.com/TheVini/experimentsAI-E000033"
+identifiers:
+  - type: url
+    value: "https://huggingface.co/spaces/Vigomba/experimentsAI"
+    description: "Hugging Face Space listing all published experiments"
+abstract: "Normalization layers are awkward for low-bit inference, and normalization-free transformers exist in full precision. We tested a fixed scaled residual (branches multiplied by 1/sqrt(2 x layers)) without any normalization against pre-LayerNorm in a 4-layer character transformer, with ternary hidden weights and in full precision, plus a ternary RMSNorm control, with 12 independent tuning trials per arm (as long as the final runs), the best 3 confirmed on two more tuning seeds, and 10 final seeds. The scaled residual is worse than LayerNorm with ternary weights (+0.0287 nats/char, 95% CI [+0.0181, +0.0394], d = 2.56) and in full precision (+0.0726, d = 5.01), both Holm p < 0.0001; no arm diverged. Ternary RMSNorm is better than ternary LayerNorm (-0.0298). Normalization should be kept in small ternary models."
+keywords:
+  - "ternary weights"
+  - "normalization-free"
+  - "scaled residual"
+  - "RMSNorm"
+  - "negative results"

@@ -1,0 +1,6 @@
+arm: fp_scaled_res
+beta2: 0.9214395279630643
+lr: 0.004474263393159902
+trial: 7
+val_loss_mean_of_3_tuning_seeds: 1.4897446263338872
+wd: 0.0026767639992152548

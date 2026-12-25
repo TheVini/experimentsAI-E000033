@@ -1,0 +1,6 @@
+arm: tern_scaled_res
+beta2: 0.9094826373784782
+lr: 0.008334697948088571
+trial: 8
+val_loss_mean_of_3_tuning_seeds: 1.543467490243729
+wd: 0.022574624974351705
